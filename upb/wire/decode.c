@@ -831,7 +831,13 @@ void _upb_Decoder_CheckUnlinked(upb_Decoder* d, const upb_MiniTable* mt,
   // If sub-message is not linked, treat as unknown.
   if (field->UPB_PRIVATE(mode) & kUpb_LabelFlags_IsExtension) return;
   const upb_MiniTable* mt_sub = upb_MiniTable_GetSubMessageTable(field);
-  if (mt_sub != NULL) return;  // Normal case, sub-message is linked.
+  if (mt_sub != NULL) {
+    // Treat empty sub-message as unknown field.
+    if (upb_MiniTable_FieldCount(mt_sub) == 0) {
+      *op = kUpb_DecodeOp_UnknownField;
+    }
+    return;  // Normal case, sub-message is linked.
+  }
 #ifndef NDEBUG
   const upb_MiniTableField* oneof = upb_MiniTable_GetOneof(mt, field);
   if (oneof) {
