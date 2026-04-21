@@ -684,7 +684,7 @@ namespace Google.Protobuf
         [SecuritySafeCritical]
         private static byte ReadRawByte(ref ReadOnlySpan<byte> buffer, ref ParserInternalState state)
         {
-            if (state.bufferPos == state.bufferSize)
+            if (state.bufferPos >= state.bufferSize)
             {
                 state.segmentedBufferHelper.RefillBuffer(ref buffer, ref state, true);
             }
